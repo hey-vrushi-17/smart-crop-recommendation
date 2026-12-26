@@ -2,7 +2,7 @@
 
 A simple web app that recommends a suitable crop based on temperature, humidity, rainfall and soil pH. It can also fill in the weather values automatically from your location.
 
-🔗 **Live demo:** https://divyasureshd8.github.io/agrivision_project/
+🔗 **Live demo:** https://hey-vrushi-17.github.io/smart-crop-recommendation/
 
 ## Features
 - 📍 **Use my location** to auto-fill temperature, humidity and rainfall
