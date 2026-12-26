@@ -1,0 +1,8 @@
+{
+  "name": "agrivision_project",
+  "version": "1.0.0",
+  "description": "AgriVision static web app",
+  "scripts": {
+    "dev": "npx -y serve ."
+  }
+}

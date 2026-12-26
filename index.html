@@ -53,6 +53,38 @@ footer::before{content:"🌾 · 🌱 · 🌾";display:block;letter-spacing:.3em;
 @keyframes ring{0%{box-shadow:0 3px 0 #8e3a1d,0 0 0 0 rgba(196,85,47,.5)}70%{box-shadow:0 3px 0 #8e3a1d,0 0 0 14px rgba(196,85,47,0)}100%{box-shadow:0 3px 0 #8e3a1d,0 0 0 0 rgba(196,85,47,0)}}
 @keyframes glow{50%{transform:scale(1.07)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#soilColorSection{border-top-color:var(--clay)}
+#soilColorHeading{margin:0 0 8px;font-family:Georgia,'Noto Serif Kannada',serif;font-size:19px;color:var(--forest)}
+.soil-sub{margin:0 0 12px;font-size:13px;color:var(--soil);line-height:1.45}
+.soil-list{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.soil-item{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:#fffaf0}
+.soil-swatch{flex:0 0 36px;width:36px;height:36px;border-radius:10px;border:2px solid rgba(42,36,24,.18);box-shadow:inset 0 1px 2px rgba(255,255,255,.35);margin-top:2px}
+.soil-info{flex:1;min-width:0}
+.soil-name{font-weight:700;font-size:15px;color:var(--forest);margin:0 0 4px}
+.soil-desc{font-size:13px;line-height:1.5;color:#3a3220;margin:0}
+.soil-note{margin-top:10px;font-size:12px;color:#7a6a50;line-height:1.45}
+@media (min-width:480px){main{max-width:520px}}
+#soilCropSection{border-top-color:var(--sun)}
+#soilCropHeading{margin:0 0 8px;font-family:Georgia,'Noto Serif Kannada',serif;font-size:19px;color:var(--forest)}
+.soil-picker{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 14px}
+.soil-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:#fffaf0;color:var(--ink);border:2px solid var(--line);border-radius:14px;font-size:14px;font-weight:600;text-align:left;box-shadow:none;cursor:pointer;transition:border-color .15s,background .15s,transform .08s}
+.soil-btn:hover{border-color:var(--leaf);background:#f4f9ee}
+.soil-btn.active{border-color:var(--forest);background:#eaf4e2;box-shadow:0 0 0 3px rgba(63,122,74,.18)}
+.soil-btn-dot{flex:0 0 26px;width:26px;height:26px;border-radius:8px;border:2px solid rgba(42,36,24,.2)}
+.crop-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+.crop-card{display:block;padding:0 12px;border:1.5px solid var(--line);border-radius:14px;background:#fffaf0}
+.crop-card[open]{border-color:var(--leaf);background:#f4f9ee}
+.crop-summary{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer;list-style:none}
+.crop-summary::-webkit-details-marker{display:none}
+.crop-summary::after{content:"›";margin-left:auto;font-size:22px;line-height:1;color:var(--clay);transition:transform .2s}
+.crop-card[open] .crop-summary::after{transform:rotate(90deg)}
+.crop-img{flex:0 0 44px;width:44px;height:44px;border-radius:12px;background:#eef5e6;border:1.5px solid #d2e3c2;display:flex;align-items:center;justify-content:center;font-size:24px}
+.crop-body{padding:0 0 12px 56px}
+.crop-title{font-weight:700;font-size:15px;color:var(--forest);margin:0}
+.crop-meta{font-size:12px;color:var(--soil);margin:0 0 4px;line-height:1.45}
+.crop-desc{font-size:13px;color:#3a3220;margin:0;line-height:1.45}
+.soil-suit{font-size:13px;line-height:1.5;color:#3a3220;background:#f6efd6;border-left:4px solid var(--sun);border-radius:4px 10px 10px 4px;padding:8px 12px;margin:8px 0 0}
+@media (min-width:480px){.soil-picker{grid-template-columns:repeat(3,1fr)}}
 </style></head><body>
 <header>
 <h1>🌱 Agri<span>vision</span></h1>
@@ -89,8 +121,20 @@ footer::before{content:"🌾 · 🌱 · 🌾";display:block;letter-spacing:.3em;
 </div>
 <div class="card" id="land" style="display:none"></div>
 <div class="card" id="out" style="display:none"></div>
+<section class="card" id="soilColorSection" aria-labelledby="soilColorHeading">
+<h2 id="soilColorHeading">District-wise Soil Colour Information</h2>
+<p class="soil-sub">Select a Karnataka district above to view its typical soil colours and agricultural characteristics.</p>
+<div id="soilColorResult"></div>
+</section>
+<section class="card" id="soilCropSection" aria-labelledby="soilCropHeading">
+<h2 id="soilCropHeading">Select Your Soil Colour</h2>
+<p class="soil-sub">Tap your soil colour below to see suitable crops, growing seasons, and water needs.</p>
+<div class="soil-picker" id="soilPicker"></div>
+<div id="soilCropResult"></div>
+</section>
 </main>
 <footer id="foot"></footer>
+<script src="soil-data.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const E={rice:'🌾',maize:'🌽',chickpea:'🫛','pigeon pea':'🫛','green gram':'🫛',pomegranate:'🍎',banana:'🍌',mango:'🥭',grapes:'🍇',orange:'🍊',coconut:'🥥',cotton:'☁️',coffee:'☕'};
@@ -453,8 +497,32 @@ return '<div class="info">'+seasonLine(c)+
 '🌱 <b>'+t('npk')+':</b> '+npk+btn+'</div>';
 }
 
+function renderSoilColors(d){
+const box=$('soilColorResult');
+if(!box)return;
+if(!d||typeof DISTRICT_SOIL_COLORS==='undefined'||!DISTRICT_SOIL_COLORS[d]){
+box.innerHTML='<p class="soil-note">Please select a district to see typical soil colours.</p>';
+return;
+}
+const keys=DISTRICT_SOIL_COLORS[d];
+const items=keys.map(k=>{
+const s=SOIL_TYPES[k];
+if(!s)return'';
+return'<div class="soil-item">'+
+'<span class="soil-swatch" style="background:'+s.color+'" aria-hidden="true"></span>'+
+'<div class="soil-info">'+
+'<div class="soil-name">'+s.name+'</div>'+
+'<p class="soil-desc">'+s.description+'</p>'+
+'</div></div>';
+}).join('');
+box.innerHTML='<div class="soil-name">'+distName(d)+' — Typical Soil Colours</div>'+
+'<div class="soil-list">'+items+'</div>'+
+'<p class="soil-note">Note: Soil colours and types shown are typical/approximate for the district and may vary locally by taluk and terrain.</p>';
+}
+
 function show(){
 const o=$('out'),d=$('district').value;
+renderSoilColors(d);
 view={k:'d'};
 o.style.display='block';outOpen=true;
 if(!d){o.innerHTML=t('choose');return}
@@ -682,6 +750,49 @@ r.onend=()=>{if(msgKey==='listening')setMsg('noMatchVoice')};
 try{r.start()}catch(e){setMsg('noMatchVoice')}
 }
 
+function initSoilCropPicker(){
+const picker=$('soilPicker'),res=$('soilCropResult');
+if(!picker||!res||typeof SOIL_CROP_RECOMMENDATIONS==='undefined')return;
+picker.innerHTML=Object.keys(SOIL_CROP_RECOMMENDATIONS).map(k=>{
+const s=SOIL_CROP_RECOMMENDATIONS[k];
+return'<button type="button" class="soil-btn" data-soil="'+k+'" onclick="selectSoilColor(\''+k+'\')">'+
+'<span class="soil-btn-dot" style="background:'+s.color+'" aria-hidden="true"></span>'+
+'<span>'+s.name+'</span></button>';
+}).join('');
+res.innerHTML='<p class="soil-note">Please select a soil colour above to view recommended crops.</p>';
+}
+
+function selectSoilColor(key){
+const picker=$('soilPicker'),res=$('soilCropResult');
+if(!picker||!res||typeof SOIL_CROP_RECOMMENDATIONS==='undefined')return;
+const data=SOIL_CROP_RECOMMENDATIONS[key];
+if(!data)return;
+Array.from(picker.querySelectorAll('.soil-btn')).forEach(b=>b.classList.toggle('active',b.dataset.soil===key));
+const cards=data.crops.map(c=>'<details class="crop-card">'+
+'<summary class="crop-summary">'+
+'<div class="crop-img" aria-hidden="true">'+c.emoji+'</div>'+
+'<div class="crop-title">'+c.name+'</div>'+
+'</summary>'+
+'<div class="crop-body">'+
+'<div class="crop-meta"><b>Season:</b> '+c.season+'<br><b>Water:</b> '+c.water+'<br><b>Ideal Soil pH:</b> '+c.ph+'<br><b>Nutrients Needed:</b> '+c.nutrients+'<br><b>Climate:</b> '+c.climate+'</div>'+
+'<p class="crop-desc">'+c.info+'</p>'+
+'</div></details>').join('');
+res.innerHTML='<div class="row"><button type="button" onclick="speakSoilCrops(\''+key+'\')">'+t('listenBtn')+'</button><button type="button" onclick="stopSpeak()">'+t('stopBtn')+'</button></div>'+
+'<div class="soil-name">Recommended Crops for '+data.name+'</div>'+
+'<p class="soil-suit"><b>Soil Suitability:</b> '+data.suitability+'</p>'+
+'<div class="crop-grid">'+cards+'</div>'+
+'<p class="soil-note">Note: Soil colour alone is not enough to determine crop suitability. Always consider soil pH, available nutrients (NPK), local rainfall, and irrigation availability.</p>';
+}
+
+function speakSoilCrops(key){
+const data=typeof SOIL_CROP_RECOMMENDATIONS!=='undefined'&&SOIL_CROP_RECOMMENDATIONS[key];
+if(!data)return;
+const names=data.crops.map(c=>c.name).join(', ');
+speak('Recommended crops for '+data.name+'. '+data.suitability+' Crops: '+names);
+}
+
 setLang(lang);
+renderSoilColors($('district').value);
+initSoilCropPicker();
 </script>
 </body></html> 
